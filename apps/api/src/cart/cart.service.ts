@@ -10,7 +10,7 @@ export class CartService {
  private async describe(manager:EntityManager,items:CartItemDto[],includeInactive=true){
   if(!items.length)return [];
   const rows:Omit<ItemRow,'quantity'>[]=await manager.query(`SELECT p.id "productId",p.name,p.price_minor "priceMinor",p.active,
-   CASE WHEN p.active THEN coalesce((SELECT sum(s.on_hand-s.reserved) FROM stock_items s JOIN pharmacies ph ON ph.id=s.pharmacy_id AND ph.active WHERE s.product_id=p.id),0)::integer ELSE 0 END available
+   CASE WHEN p.active THEN coalesce((SELECT sum(s.on_hand-s.reserved) FROM stock_items s JOIN pharmacies ph ON ph.id=s.pharmacy_id AND ph.active WHERE s.product_id=p.id),0)::double precision ELSE 0 END available
    FROM products p WHERE p.id=ANY($1::uuid[]) ${includeInactive?'':'AND p.active'}`,[items.map(i=>i.productId)]);
   const map=new Map(rows.map(r=>[r.productId,r]));
   return items.map(i=>({...map.get(i.productId)??{productId:i.productId,name:'Товар недоступний',priceMinor:0,active:false,available:0},quantity:i.quantity}));
@@ -28,7 +28,7 @@ export class CartService {
  async get(userId:string){return this.db.transaction('REPEATABLE READ',m=>this.read(m,userId));}
  private async write(userId:string,change:(m:EntityManager,cart:CartRow)=>Promise<boolean>){
   return this.db.transaction(async m=>{
-   const users:unknown[]=await m.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[userId]);
+   const users:unknown[]=await m.query('SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE',[userId]);
    if(!users.length)throw new UnauthorizedException();
    await m.query('INSERT INTO carts(id,user_id) VALUES ($1,$2) ON CONFLICT(user_id) DO NOTHING',[randomUUID(),userId]);
    const carts:CartRow[]=await m.query('SELECT id,revision FROM carts WHERE user_id=$1',[userId]);

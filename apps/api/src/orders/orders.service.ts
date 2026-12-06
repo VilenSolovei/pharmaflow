@@ -3,10 +3,11 @@ import { LoyaltyService } from '../loyalty/loyalty.service.js';
 import { PricingService } from '../loyalty/pricing.service.js';
 import { roundBps } from '../loyalty/loyalty-policy.js';
 import { CartService } from '../cart/cart.service.js';
+import { distanceKm } from '../catalog/geography.js';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import { DataSource, EntityManager } from 'typeorm';
-import { AdminOrdersQueryDto, CheckoutDto, OrderActionDto, QuoteDto } from './orders.dto.js';
+import { AdminOrdersQueryDto, CheckoutDto, OrderActionDto, OrderOptionsDto, QuoteDto } from './orders.dto.js';
 import { InvalidOrderAction, Order } from './order-state.js';
 import type { FulfillmentMode, OrderStatus } from './order-state.js';
 interface CartRow { id:string; revision:number; }
@@ -20,7 +21,8 @@ const hash = (value:unknown) => createHash('sha256').update(JSON.stringify(value
 export class OrdersService {
   constructor(private readonly db:DataSource,private readonly cartService:CartService,private readonly pricing:PricingService,private readonly loyalty:LoyaltyService,private readonly inventoryService:InventoryService) {}
   private async lockUser(m:EntityManager, userId:string) {
-    const users:unknown[] = await m.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[userId]);
+    // Serialize this customer's changes while allowing foreign-key checks for notifications.
+    const users:unknown[] = await m.query('SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE',[userId]);
     if (!users.length) throw new UnauthorizedException();
   }
   private async cart(m:EntityManager,userId:string,revision:number,lock=false) {
@@ -52,16 +54,19 @@ export class OrdersService {
   private fingerprint(cart:CartRow,items:Item[],pharmacy:Pharmacy,mode:string,price:unknown) {
     return hash({cart,items,pharmacy,mode,price});
   }
-  async options(userId:string,revision:number) {
+  async options(userId:string,data:OrderOptionsDto) {
+    if((data.latitude===undefined)!==(data.longitude===undefined))throw new BadRequestException('Потрібні обидві координати.');
+    const origin=data.latitude!==undefined&&data.longitude!==undefined?{latitude:data.latitude,longitude:data.longitude}:undefined;
     return this.db.transaction('REPEATABLE READ',async m=>{
-      const {items}=await this.cart(m,userId,revision);
-      const pharmacies:Pharmacy[]=await m.query('SELECT id,name,address,active FROM pharmacies WHERE active ORDER BY name,id');
+      const {items}=await this.cart(m,userId,data.revision);
+      const pharmacies:(Pharmacy&{latitude:number;longitude:number})[]=await m.query('SELECT id,name,address,active,latitude,longitude FROM pharmacies WHERE active ORDER BY name,id');
       const result=[];
       for(const ph of pharmacies) {
         const shortages=this.shortages(items,await this.stock(m,ph.id,items));
-        result.push({id:ph.id,name:ph.name,address:ph.address,available:!shortages.length,shortages});
+        result.push({id:ph.id,name:ph.name,address:ph.address,available:!shortages.length,shortages,...(origin?{distanceKm:distanceKm(origin,ph)}:{})});
       }
-      return {ownerId:userId,pharmacies:result};
+      result.sort((a,b)=>Number(b.available)-Number(a.available)||(origin?(a.distanceKm??0)-(b.distanceKm??0):0)||a.name.localeCompare(b.name,'uk')||a.id.localeCompare(b.id));
+      return {ownerId:userId,nearestPharmacyId:origin?result.find(p=>p.available)?.id??null:null,pharmacies:result};
     });
   }
   async quote(userId:string,data:QuoteDto) {

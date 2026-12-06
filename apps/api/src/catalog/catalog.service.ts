@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { CatalogQuery, PharmacyQuery } from './catalog.dto.js';
+import { distanceKm } from './geography.js';
 interface ProductRow {
   id: string; name: string; description: string; type: string; priceMinor: number;
   requiresPrescription: boolean; categoryId: string; category: string; manufacturerId: string;
@@ -19,7 +20,7 @@ export class CatalogService {
     const values: unknown[] = [];
     const bind = (v: unknown) => { values.push(v); return '$' + values.length; };
     const pharmacy = q.pharmacyId ? `AND s.pharmacy_id=${bind(q.pharmacyId)}` : '';
-    const base = `WITH stock AS (SELECT s.product_id, sum(s.on_hand-s.reserved)::integer available
+    const base = `WITH stock AS (SELECT s.product_id, sum(s.on_hand-s.reserved)::double precision available
       FROM stock_items s JOIN pharmacies ph ON ph.id=s.pharmacy_id AND ph.active WHERE true ${pharmacy} GROUP BY s.product_id)
       `;
     const from = `FROM products p JOIN categories c ON c.id=p.category_id JOIN manufacturers m ON m.id=p.manufacturer_id
@@ -39,7 +40,7 @@ export class CatalogService {
     const limit=bind(q.limit),offset=bind((q.page-1)*q.limit);
     const items: ProductRow[] = await this.db.query(`${base} SELECT p.id,p.name,p.description,p.type,
       p.price_minor "priceMinor",p.requires_prescription "requiresPrescription",c.id "categoryId",c.name category,
-      m.id "manufacturerId",m.name manufacturer,coalesce(stock.available,0)::integer available
+      m.id "manufacturerId",m.name manufacturer,coalesce(stock.available,0)::double precision available
       ${from} WHERE ${clause} ORDER BY ${order} LIMIT ${limit} OFFSET ${offset}`, values);
     return { items, total:count[0].total, page:q.page, limit:q.limit };
   }
@@ -57,10 +58,7 @@ export class CatalogService {
     if ((q.latitude===undefined)!==(q.longitude===undefined)) throw new BadRequestException('Потрібні обидві координати.');
     const rows: {id:string;name:string;address:string;latitude:number;longitude:number}[] = await this.db.query('SELECT id,name,address,latitude,longitude FROM pharmacies WHERE active ORDER BY name,id');
     if (q.latitude===undefined || q.longitude===undefined) return rows;
-    const rad=(v:number)=>v*Math.PI/180;
-    const latitude=q.latitude,longitude=q.longitude;
-    return rows.map(p=>{ const a=Math.sin(rad(p.latitude-latitude)/2)**2+Math.cos(rad(latitude))*Math.cos(rad(p.latitude))*Math.sin(rad(p.longitude-longitude)/2)**2;
-      return {...p,distanceKm:Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,a)))*100)/100};
-    }).sort((a,b)=>a.distanceKm-b.distanceKm || a.id.localeCompare(b.id));
+    const origin={latitude:q.latitude,longitude:q.longitude};
+    return rows.map(p=>({...p,distanceKm:distanceKm(origin,p)})).sort((a,b)=>a.distanceKm-b.distanceKm || a.id.localeCompare(b.id));
   }
 }

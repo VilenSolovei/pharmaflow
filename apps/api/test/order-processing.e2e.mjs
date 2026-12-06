@@ -103,7 +103,7 @@ test('order processing: State, admin authorization, stock effects, replay and co
   list=await (await req('admin/orders?status=COMPLETED','GET',undefined,operator)).json();assert.ok(list.items.length>=2);assert.ok(list.items.every(i=>i.status==='COMPLETED'));
   const userView=await (await req('orders/'+pickup.id,'GET',undefined,customer)).json();assert.equal(userView.status,'COMPLETED');assert.deepEqual(userView.allowedActions,[]);
   // Local setup promotes only an explicitly named existing account in this isolated DB.
-  execFileSync(process.execPath,[process.env.npm_execpath,'run','admin:grant','--','--email',other.user.email],{cwd:root,env,stdio:'pipe'});
+  execFileSync(process.execPath,['dist/admin/grant-admin.js','--email',other.user.email],{cwd:resolve(root,'apps/api'),env,stdio:'pipe'});
   assert.equal((await req('admin/orders','GET',undefined,other)).status,200);
   assert.throws(()=>execFileSync(process.execPath,['dist/admin/grant-admin.js','--email','missing@example.invalid'],{cwd:resolve(root,'apps/api'),env,stdio:'pipe'}));
   await db.query("UPDATE users SET role='CUSTOMER' WHERE id=$1",[operator.user.id]);assert.equal((await req('admin/orders','GET',undefined,operator)).status,403);

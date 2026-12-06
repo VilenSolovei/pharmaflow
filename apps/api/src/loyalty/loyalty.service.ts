@@ -43,7 +43,7 @@ export class LoyaltyService {
   async tier(actorId:string,id:string,data:TierDto){
     return this.db.transaction(async m=>{
       await this.admin(m,actorId);
-      const rows:{revision:number;tier:string}[]=await m.query('SELECT tier_revision revision,tier FROM users WHERE id=$1 FOR UPDATE',[id]);
+      const rows:{revision:number;tier:string}[]=await m.query('SELECT tier_revision revision,tier FROM users WHERE id=$1 FOR NO KEY UPDATE',[id]);
       if(!rows[0])throw new NotFoundException('Користувача не знайдено.');
       if(rows[0].revision!==data.revision)throw new ConflictException('Категорія вже змінилася. Оновіть список.');
       if(rows[0].tier!==data.tier){await this.lockPricing(m);await m.query('UPDATE users SET tier=$2,tier_revision=tier_revision+1 WHERE id=$1',[id,data.tier]);await this.changed(m);}

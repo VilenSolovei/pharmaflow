@@ -1,10 +1,14 @@
 import { orderActions, orderStatuses } from './order-state.js';
 import type { OrderAction, OrderStatus } from './order-state.js';
 import { Transform, Type } from 'class-transformer';
-import { IsDefined, IsEmail, IsIn, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { IsDefined, IsEmail, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested } from 'class-validator';
 const trimmed = ({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value;
 export class CartRevisionDto {
   @IsInt() @Min(0) @Max(2147483646) revision!: number;
+}
+export class OrderOptionsDto extends CartRevisionDto {
+  @ValidateIf((_object,value:unknown)=>value!==undefined) @IsNumber() @Min(-90) @Max(90) latitude?:number;
+  @ValidateIf((_object,value:unknown)=>value!==undefined) @IsNumber() @Min(-180) @Max(180) longitude?:number;
 }
 export class QuoteDto extends CartRevisionDto {
   @Transform(trimmed) @IsUUID() pharmacyId!: string;

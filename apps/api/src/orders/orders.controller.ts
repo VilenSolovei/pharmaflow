@@ -1,14 +1,14 @@
 import { Body, Controller, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { AccountOwnerGuard, OriginGuard, SessionGuard } from '../auth/auth.guards.js';
 import type { AuthRequest } from '../auth/auth.guards.js';
-import { CartRevisionDto, CheckoutDto, OrdersQueryDto, QuoteDto, RepeatOrderDto } from './orders.dto.js';
+import { CheckoutDto, OrderOptionsDto, OrdersQueryDto, QuoteDto, RepeatOrderDto } from './orders.dto.js';
 import { OrdersService } from './orders.service.js';
 @Controller('orders')
 @UseGuards(SessionGuard,AccountOwnerGuard)
 export class OrdersController {
   constructor(private readonly orders:OrdersService) {}
   @Header('Cache-Control','no-store') @Post('options') @HttpCode(200) @UseGuards(OriginGuard)
-  options(@Req() req:AuthRequest,@Body() data:CartRevisionDto){return this.orders.options(req.user!.id,data.revision);}
+  options(@Req() req:AuthRequest,@Body() data:OrderOptionsDto){return this.orders.options(req.user!.id,data);}
   @Header('Cache-Control','no-store') @Post('quote') @HttpCode(200) @UseGuards(OriginGuard)
   quote(@Req() req:AuthRequest,@Body() data:QuoteDto){return this.orders.quote(req.user!.id,data);}
   @Header('Cache-Control','no-store') @Post() @UseGuards(OriginGuard)

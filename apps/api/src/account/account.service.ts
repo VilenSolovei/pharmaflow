@@ -9,7 +9,7 @@ const prescriptionFields='id,user_id "ownerId",number,to_char(issued_on,\'YYYY-M
 export class AccountService {
   constructor(private readonly db:DataSource){}
   private async lockUser(m:EntityManager,userId:string){
-    const rows:unknown[]=await m.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[userId]);
+    const rows:unknown[]=await m.query('SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE',[userId]);
     if(!rows.length)throw new UnauthorizedException();
   }
   private async profile(m:EntityManager,userId:string){

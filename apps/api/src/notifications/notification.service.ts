@@ -22,7 +22,7 @@ export class NotificationService {
   private async preferencesIn(m:EntityManager,userId:string){const rows:{promotionOptIn:boolean;revision:number}[]=await m.query('SELECT promotion_opt_in "promotionOptIn",notification_settings_revision revision FROM users WHERE id=$1',[userId]);return {ownerId:userId,...rows[0]};}
   preferences(userId:string){return this.preferencesIn(this.db.manager,userId);}
   async updatePreferences(userId:string,data:NotificationPreferencesDto){return this.db.transaction(async m=>{
-    await m.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[userId]);const current=await this.preferencesIn(m,userId);
+    await m.query('SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE',[userId]);const current=await this.preferencesIn(m,userId);
     if(current.revision!==data.revision)throw new ConflictException('Налаштування вже змінилися. Оновіть їх перед збереженням.');
     if(current.promotionOptIn!==data.promotionOptIn)await m.query('UPDATE users SET promotion_opt_in=$2,promotion_opt_in_since=CASE WHEN $2::boolean THEN clock_timestamp() ELSE NULL END,notification_settings_revision=notification_settings_revision+1 WHERE id=$1',[userId,data.promotionOptIn]);
     return this.preferencesIn(m,userId);
@@ -31,7 +31,7 @@ export class NotificationService {
   async subscriptions(userId:string){const items=await this.db.query(`SELECT s.id,s.product_id "productId",p.name "productName",s.pharmacy_id "pharmacyId",ph.name "pharmacyName",ph.address,p.active AND ph.active enabled
     FROM availability_subscriptions s JOIN products p ON p.id=s.product_id JOIN pharmacies ph ON ph.id=s.pharmacy_id WHERE s.user_id=$1 ORDER BY s.subscribed_at DESC,s.id`,[userId]);return {ownerId:userId,items};}
   async subscribe(userId:string,productId:string,pharmacyId:string){return this.db.transaction(async m=>{
-    await m.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[userId]);await this.activeProduct(m,productId);
+    await m.query('SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE',[userId]);await this.activeProduct(m,productId);
     const ph:unknown[]=await m.query('SELECT id FROM pharmacies WHERE id=$1 AND active FOR SHARE',[pharmacyId]);if(!ph.length)throw new NotFoundException('Аптека більше недоступна.');
     const count:{n:number}[]=await m.query('SELECT count(*)::integer n FROM availability_subscriptions WHERE user_id=$1',[userId]);
     const existing:unknown[]=await m.query('SELECT id FROM availability_subscriptions WHERE user_id=$1 AND product_id=$2 AND pharmacy_id=$3',[userId,productId,pharmacyId]);
@@ -44,7 +44,7 @@ export class NotificationService {
   async createReminder(userId:string,data:CreateReminderDto){
     const date=this.date(data.nextAt);const fingerprint=createHash('sha256').update(JSON.stringify({productId:data.productId.toLowerCase(),nextAt:date.toISOString(),intervalDays:data.intervalDays,active:data.active})).digest('hex');
     return this.db.transaction(async m=>{
-      await m.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[userId]);
+      await m.query('SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE',[userId]);
       const previous:{hash:string}[]=await m.query('SELECT request_hash hash FROM medication_reminders WHERE user_id=$1 AND request_id=$2',[userId,data.requestId]);
       if(previous[0]){if(previous[0].hash!==fingerprint)throw new ConflictException('Цей запит уже використано для іншого нагадування.');return {ownerId:userId};}
       await this.activeProduct(m,data.productId);

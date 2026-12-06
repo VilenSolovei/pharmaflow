@@ -5,7 +5,7 @@ export interface OrderContact {name:string;phone:string;email:string;}
 export interface PostalAddress {city:string;street:string;building:string;apartment?:string;}
 export interface OrderData {id:string;ownerId:string;pharmacyId:string;pharmacyName:string;pharmacyAddress:string;mode:'PICKUP'|'COURIER';status:string;contact:OrderContact;address:PostalAddress|null;subtotalMinor:number;discountMinor:number;itemsTotalMinor:number;bonusRateBps:number;expectedBonusMinor:number;deliveryMinor:number;totalMinor:number;createdAt:string;cancelledAt:string|null;completedAt:string|null;awardedBonusMinor:number;allowedActions:OrderAction[];items:OrderItem[];}
 export interface QuoteData {id:string;ownerId:string;expiresAt:string;mode:'PICKUP'|'COURIER';revision:number;pharmacy:{id:string;name:string;address:string;};items:OrderItem[];subtotalMinor:number;discountMinor:number;itemsTotalMinor:number;bonusRateBps:number;expectedBonusMinor:number;deliveryMinor:number;totalMinor:number;}
-export interface PharmacyOption {id:string;name:string;address:string;available:boolean;shortages:{name:string;requested:number;available:number;}[];}
+export interface PharmacyOption {id:string;name:string;address:string;available:boolean;distanceKm?:number;shortages:{name:string;requested:number;available:number;}[];}
 export interface CheckoutPayload {quoteId:string;requestId:string;contact:OrderContact;address?:PostalAddress;}
 export class OrderApiError extends Error {constructor(public status:number,message:string){super(message);}}
 export async function orderRequest<T extends {ownerId:string}>(path:string,uid:string,method='GET',body?:object,signal?:AbortSignal,admin=false):Promise<T>{
