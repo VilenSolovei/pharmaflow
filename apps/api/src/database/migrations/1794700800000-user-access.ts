@@ -1,4 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class UserAccess1794700800000 implements MigrationInterface {
   async up(q: QueryRunner): Promise<void> {
     await q.query(`CREATE TABLE users (
@@ -18,7 +19,9 @@ export class UserAccess1794700800000 implements MigrationInterface {
     await q.query('CREATE INDEX sessions_user_id_idx ON sessions(user_id)');
     await q.query('CREATE INDEX sessions_expires_at_idx ON sessions(expires_at)');
   }
+
   async down(q: QueryRunner): Promise<void> {
-    await q.query('DROP TABLE sessions'); await q.query('DROP TABLE users');
+    await q.query('DROP TABLE sessions');
+    await q.query('DROP TABLE users');
   }
 }

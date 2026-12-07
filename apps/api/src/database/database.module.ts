@@ -18,8 +18,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         retryAttempts: 3,
         retryDelay: 1000,
         // Cancel on PostgreSQL before the client gives up, so rollback can release locks.
-        extra: { connectionTimeoutMillis: 3000, query_timeout: 5000,
-          options: '-c lock_timeout=2000 -c statement_timeout=4000' },
+        extra: {
+          connectionTimeoutMillis: 3000,
+          query_timeout: 5000,
+          options: '-c lock_timeout=2000 -c statement_timeout=4000',
+        },
       }),
     }),
   ],

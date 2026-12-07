@@ -1,4 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class Orders1794960000000 implements MigrationInterface {
   async up(q: QueryRunner): Promise<void> {
     await q.query(`CREATE TABLE order_quotes (
@@ -24,7 +25,9 @@ export class Orders1794960000000 implements MigrationInterface {
       CHECK ((mode='PICKUP' AND address IS NULL) OR (mode='COURIER' AND address IS NOT NULL)),
       CHECK ((status='CANCELLED') = (cancelled_at IS NOT NULL))
     )`);
-    await q.query('CREATE INDEX orders_user_created_idx ON orders(user_id,created_at DESC,id DESC)');
+    await q.query(
+      'CREATE INDEX orders_user_created_idx ON orders(user_id,created_at DESC,id DESC)',
+    );
     await q.query(`CREATE TABLE order_items (
       id uuid PRIMARY KEY, order_id uuid NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
       product_id uuid NOT NULL REFERENCES products(id), name varchar(160) NOT NULL,
@@ -32,7 +35,9 @@ export class Orders1794960000000 implements MigrationInterface {
       requires_prescription boolean NOT NULL, UNIQUE(order_id,product_id)
     )`);
   }
+
   async down(q: QueryRunner): Promise<void> {
-    for (const table of ['order_items','orders','order_quotes']) await q.query(`DROP TABLE ${table}`);
+    for (const table of ['order_items', 'orders', 'order_quotes'])
+      await q.query(`DROP TABLE ${table}`);
   }
 }

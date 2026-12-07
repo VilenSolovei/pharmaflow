@@ -4,5 +4,9 @@ import { InventoryModule } from '../inventory/inventory.service.js';
 import { CatalogAdminController } from './catalog-admin.controller.js';
 import { CatalogAdminService } from './catalog-admin.service.js';
 
-@Module({ imports: [AuthModule, InventoryModule], controllers: [CatalogAdminController], providers: [CatalogAdminService] })
+@Module({
+  imports: [AuthModule, InventoryModule],
+  controllers: [CatalogAdminController],
+  providers: [CatalogAdminService],
+})
 export class CatalogAdminModule {}

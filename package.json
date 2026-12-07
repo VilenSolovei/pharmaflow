@@ -14,7 +14,7 @@
     "dev:api": "npm run start:dev --workspace @pharmaflow/api",
     "dev:web": "npm run dev --workspace @pharmaflow/web",
     "build": "npm run build --workspaces",
-    "check": "npm run check --workspaces && npm run lint",
+    "check": "npm run check --workspaces && npm run lint && npm run format:check",
     "lint": "eslint apps",
     "start:api": "npm run start --workspace @pharmaflow/api",
     "db:migrate": "npm run db:migrate --workspace @pharmaflow/api",
@@ -30,17 +30,20 @@
     "test:notifications": "npm run build --workspace @pharmaflow/api && npm run test:notifications --workspace @pharmaflow/api",
     "notifications:run": "npm run build --workspace @pharmaflow/api && npm run notifications:run --workspace @pharmaflow/api",
     "test:admin": "npm run build --workspace @pharmaflow/api && npm run test:admin --workspace @pharmaflow/api",
-    "test": "npm run build --workspace @pharmaflow/api && npm run test --workspace @pharmaflow/api"
+    "test": "npm run build --workspace @pharmaflow/api && npm run test --workspace @pharmaflow/api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "typescript": "5.9.3",
+    "@eslint/js": "10.0.1",
     "@types/node": "24.19.2",
     "concurrently": "10.0.7",
     "eslint": "10.14.0",
-    "typescript-eslint": "8.72.2",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.7",
-    "@eslint/js": "10.0.1"
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.2"
   },
   "overrides": {
     "minimatch": "11.0.5"

@@ -1,8 +1,13 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+
 export class Catalog1794787200000 implements MigrationInterface {
   async up(q: QueryRunner): Promise<void> {
-    await q.query(`CREATE TABLE categories (id uuid PRIMARY KEY, name varchar(100) NOT NULL UNIQUE)`);
-    await q.query(`CREATE TABLE manufacturers (id uuid PRIMARY KEY, name varchar(100) NOT NULL UNIQUE)`);
+    await q.query(
+      `CREATE TABLE categories (id uuid PRIMARY KEY, name varchar(100) NOT NULL UNIQUE)`,
+    );
+    await q.query(
+      `CREATE TABLE manufacturers (id uuid PRIMARY KEY, name varchar(100) NOT NULL UNIQUE)`,
+    );
     await q.query(`CREATE TABLE products (
       id uuid PRIMARY KEY, name varchar(160) NOT NULL, description text NOT NULL,
       type varchar(20) NOT NULL CHECK (type IN ('MEDICINE','VITAMIN','MEDICAL_DEVICE')),
@@ -24,7 +29,9 @@ export class Catalog1794787200000 implements MigrationInterface {
     await q.query('CREATE INDEX products_manufacturer_idx ON products(manufacturer_id)');
     await q.query('CREATE INDEX stock_product_idx ON stock_items(product_id)');
   }
+
   async down(q: QueryRunner): Promise<void> {
-    for (const name of ['stock_items','products','pharmacies','manufacturers','categories']) await q.query(`DROP TABLE ${name}`);
+    for (const name of ['stock_items', 'products', 'pharmacies', 'manufacturers', 'categories'])
+      await q.query(`DROP TABLE ${name}`);
   }
 }

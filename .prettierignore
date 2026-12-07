@@ -1,0 +1,7 @@
+node_modules/
+**/dist/
+coverage/
+.local/
+docs/
+package-lock.json
+.env*

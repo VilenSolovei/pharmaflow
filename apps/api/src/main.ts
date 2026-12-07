@@ -8,6 +8,7 @@ import { DatabaseErrorFilter } from './database/database-error.filter.js';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
+
   app.useGlobalFilters(new DatabaseErrorFilter(app.get(HttpAdapterHost)));
 
   app.setGlobalPrefix('api');
@@ -17,6 +18,7 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
 
   const port = config.getOrThrow<number>('API_PORT');
+
   await app.listen(port, '127.0.0.1');
   Logger.log(`API: http://127.0.0.1:${port}/api`, 'Bootstrap');
 }
