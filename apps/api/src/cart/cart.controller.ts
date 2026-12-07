@@ -18,4 +18,6 @@ export class CartController {
  remove(@Req() req:AuthRequest,@Param('productId',new ParseUUIDPipe()) id:string){return this.cart.remove(req.user!.id,id);}
  @Put() @UseGuards(SessionGuard,OriginGuard,AccountOwnerGuard)
  replace(@Req() req:AuthRequest,@Body() data:ReplaceCartDto){return this.cart.replace(req.user!.id,data);}
+ @Post('merge') @HttpCode(200) @UseGuards(SessionGuard,OriginGuard,AccountOwnerGuard)
+ merge(@Req() req:AuthRequest,@Body() data:CartContentDto){return this.cart.merge(req.user!.id,data.items);}
 }

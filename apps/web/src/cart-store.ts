@@ -4,9 +4,9 @@ export interface CartItem extends DraftItem {name:string;priceMinor:number;lineT
 export interface CartData {ownerId:string|null;id:string|null;revision:number;items:CartItem[];totalMinor:number;count:number;}
 export interface CartContextValue {
  data?:CartData;pending:boolean;failed:boolean;busy:boolean;authenticated:boolean;error:string;notice:string;
- draft:DraftItem[];draftData?:CartData;hasGuestDraft:boolean;
+ hasGuestDraft:boolean;
  add:(id:string)=>Promise<void>;quantity:(id:string,n:number)=>Promise<void>;remove:(id:string)=>Promise<void>;
- importGuest:()=>Promise<void>;repeatOrder:(orderId:string,revision:number,requestId:string)=>Promise<void>;refresh:()=>void;
+ repeatOrder:(orderId:string,revision:number,requestId:string)=>Promise<void>;refresh:()=>void;
 }
 export const CartContext=createContext<CartContextValue|null>(null);
 export const guestKey='pharmaflow.cart.v1';

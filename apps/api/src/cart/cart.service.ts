@@ -62,6 +62,25 @@ export class CartService {
   await m.query('DELETE FROM cart_items WHERE cart_id=$1',[cart.id]);
   for(const i of data.items)await m.query('INSERT INTO cart_items(id,cart_id,product_id,quantity) VALUES ($1,$2,$3,$4)',[randomUUID(),cart.id,i.productId,i.quantity]);return true;
  });}
+ async merge(userId:string,items:CartItemDto[]){
+  if(!items.length)return this.get(userId);
+  return this.write(userId,async(m,cart)=>{
+   // Keep discontinued products visible so the customer can remove or replace them.
+   const products:unknown[]=await m.query('SELECT id FROM products WHERE id=ANY($1::uuid[])',[items.map(i=>i.productId)]);
+   if(products.length!==items.length)throw new NotFoundException('Один із товарів більше не існує. Оновіть гостьовий кошик.');
+   const current:CartItemDto[]=await m.query('SELECT product_id "productId",quantity FROM cart_items WHERE cart_id=$1',[cart.id]);
+   const quantities=new Map(current.map(i=>[i.productId,i.quantity]));
+   if(new Set([...quantities.keys(),...items.map(i=>i.productId)]).size>100)throw new BadRequestException('У кошику може бути до 100 різних товарів.');
+   let changed=false;
+   for(const item of items){
+    // Taking the larger quantity makes retries safe after a lost response.
+    if((quantities.get(item.productId)??0)>=item.quantity)continue;
+    await m.query('INSERT INTO cart_items(id,cart_id,product_id,quantity) VALUES ($1,$2,$3,$4) ON CONFLICT(cart_id,product_id) DO UPDATE SET quantity=$4',[randomUUID(),cart.id,item.productId,item.quantity]);
+    changed=true;
+   }
+   return changed;
+  });
+ }
  private async orderItems(m:EntityManager,userId:string,orderId:string){
   const orders:unknown[]=await m.query('SELECT id FROM orders WHERE id=$1 AND user_id=$2',[orderId,userId]);
   if(!orders.length)throw new NotFoundException('Замовлення не знайдено.');
