@@ -1,9 +1,9 @@
-import { OrderApiError, orderRequest } from './orders-api';
+import { OrderApiError, orderRequest } from '../orders/orders-api';
 import type { CartData } from './cart-store';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountRequest } from './account-api';
+import { accountRequest } from '../account/account-api';
 import {
   CartApiError,
   CartContext,

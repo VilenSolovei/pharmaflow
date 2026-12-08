@@ -1,4 +1,4 @@
-import { LoyaltyPanel } from './LoyaltyPanel';
+import { LoyaltyPanel } from '../loyalty/LoyaltyPanel';
 import { useQuery } from '@tanstack/react-query';
 import { accountRequest } from './account-api';
 import { AuthPanel } from './AuthPanel';

@@ -1,4 +1,4 @@
-import { tierLabel } from './loyalty-api';
+import { tierLabel } from '../loyalty/loyalty-api';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

@@ -24,7 +24,7 @@ export const demoId = (n: number) => '00000000-0000-4000-8000-' + n.toString().p
 try {
   await db.initialize();
   await db.transaction(async (manager) => {
-    for (const [i, name] of ['Знеболювальні', 'Вітаміни', 'Медичні вироби'].entries())
+    for (const [i, name] of ['Лікарські засоби', 'Вітаміни', 'Медичні вироби'].entries())
       await manager.query('INSERT INTO categories VALUES ($1,$2) ON CONFLICT DO NOTHING', [
         demoId(i + 1),
         name,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountRequest } from './account-api';
+import { accountRequest } from '../account/account-api';
 import { adminLoyaltyRequest, LoyaltyApiError, percent, tierLabel } from './loyalty-api';
 import type { LoyaltyCustomer, LoyaltyList, LoyaltyProduct, Promotion } from './loyalty-api';
 import { PromotionEditor } from './PromotionEditor';

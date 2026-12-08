@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountRequest } from './account-api';
+import { accountRequest } from '../account/account-api';
 import { AvailabilityPanel } from './AvailabilityPanel';
 import { RemindersPanel } from './RemindersPanel';
 import { notificationRequest } from './notifications-api';

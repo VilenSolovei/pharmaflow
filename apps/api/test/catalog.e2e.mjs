@@ -93,11 +93,14 @@ test(
       assert.equal((await list('q=' + encodeURIComponent('ПАРАЦЕТАМОЛ'))).total, 1);
       assert.equal((await list('q=' + encodeURIComponent('ДемоФарм'))).total, 3);
       assert.equal((await list('q=' + encodeURIComponent('Вітаміни'))).total, 3);
+      assert.equal((await list('q=' + encodeURIComponent('Лікарські засоби'))).total, 3);
 
       for (const q of ['%', '_', '\\', "' OR true --"])
         assert.equal((await list('q=' + encodeURIComponent(q))).total, 0);
 
       assert.equal((await list('categoryId=' + id(2))).total, 3);
+      assert.equal((await list('categoryId=' + id(1))).total, 3);
+      assert.equal((await list('categoryId=' + id(3))).total, 2);
       assert.equal((await list('manufacturerId=' + id(13))).total, 2);
       assert.equal((await list('type=VITAMIN&minPrice=120&maxPrice=250')).total, 2);
       assert.equal((await list('requiresPrescription=true')).total, 1);
@@ -164,6 +167,10 @@ test(
       const filters = await (await get('catalog/filters')).json();
 
       assert.equal(filters.categories.length, 3);
+      assert.deepEqual(
+        filters.categories.map((category) => category.name).sort(),
+        ['Лікарські засоби', 'Вітаміни', 'Медичні вироби'].sort(),
+      );
       assert.equal(filters.manufacturers.length, 3);
       await db.query('UPDATE products SET price_minor=7777 WHERE id=$1', [id(101)]);
       run('seed');

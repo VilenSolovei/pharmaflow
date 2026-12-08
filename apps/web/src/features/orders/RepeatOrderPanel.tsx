@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useCart } from './cart-store';
-import type { CartData } from './cart-store';
+import { useCart } from '../cart/cart-store';
+import type { CartData } from '../cart/cart-store';
 import { money, orderRequest } from './orders-api';
 
 interface RepeatPreview extends CartData {

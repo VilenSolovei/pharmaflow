@@ -1,11 +1,11 @@
-import { bonus, percent } from './loyalty-api';
-import { customerRequest } from './customer-api';
-import type { Profile } from './customer-api';
+import { bonus, percent } from '../loyalty/loyalty-api';
+import { customerRequest } from '../account/customer-api';
+import type { Profile } from '../account/customer-api';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCart } from './cart-store';
-import { accountRequest } from './account-api';
+import { useCart } from '../cart/cart-store';
+import { accountRequest } from '../account/account-api';
 import { money, orderRequest, OrderApiError } from './orders-api';
 import type { CheckoutPayload, OrderData, PharmacyOption, QuoteData } from './orders-api';
 

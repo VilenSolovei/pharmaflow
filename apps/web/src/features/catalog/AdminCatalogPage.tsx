@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountRequest } from './account-api';
+import { accountRequest } from '../account/account-api';
 import { catalogAdminRequest, CatalogAdminError } from './catalog-admin-api';
 import type {
   AdminList,

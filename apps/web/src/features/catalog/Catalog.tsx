@@ -1,4 +1,4 @@
-import { useCart } from './cart-store';
+import { useCart } from '../cart/cart-store';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -134,7 +134,11 @@ export function Catalog({ onNotify }: { onNotify: (product: Option) => void }) {
     queryKey: ['pharmacies'],
     queryFn: ({ signal }) => get<Pharmacy[]>('pharmacies', signal),
   });
-  const params = new URLSearchParams({ ...filters, page: String(page), limit: '6' });
+  const params = new URLSearchParams({
+    ...Object.fromEntries(Object.entries(filters).filter(([key]) => key !== 'type')),
+    page: String(page),
+    limit: '6',
+  });
   const products = useQuery({
     queryKey: ['products', params.toString()],
     queryFn: ({ signal }) =>
@@ -259,21 +263,6 @@ export function Catalog({ onNotify }: { onNotify: (product: Option) => void }) {
               {lookup.data?.manufacturers.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Тип товару
-            <select
-              aria-label="Тип товару"
-              value={filters.type ?? ''}
-              onChange={(e) => update('type', e.target.value)}
-            >
-              <option value="">Усі типи</option>
-              {Object.entries(types).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
                 </option>
               ))}
             </select>

@@ -1,8 +1,8 @@
-import { bonus, percent } from './loyalty-api';
+import { bonus, percent } from '../loyalty/loyalty-api';
 import { RepeatOrderPanel } from './RepeatOrderPanel';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountRequest } from './account-api';
+import { accountRequest } from '../account/account-api';
 import { money, orderRequest, statusLabel } from './orders-api';
 import type { OrderData } from './orders-api';
 

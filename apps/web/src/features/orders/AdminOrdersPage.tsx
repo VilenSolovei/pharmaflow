@@ -1,7 +1,7 @@
-import { bonus, percent } from './loyalty-api';
+import { bonus, percent } from '../loyalty/loyalty-api';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountRequest } from './account-api';
+import { accountRequest } from '../account/account-api';
 import { actionLabel, adminOrderRequest, money, OrderApiError, statusLabel } from './orders-api';
 import type { AdminOrderResult, OrderAction, OrderData } from './orders-api';
 
